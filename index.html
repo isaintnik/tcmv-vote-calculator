@@ -50,7 +50,7 @@ footer a{color:inherit}
 
 <div class="top">
  <div class="grid">
-  <div class="box"><div class="k">Chance it passes</div><div class="v" id="odds">–</div><div class="why" id="band"></div></div>
+  <div class="box"><div class="k">Chance it passes</div><div class="v" id="odds">–</div></div>
   <div class="box"><div class="k">Countries at 100% yes</div><div class="v" id="nC">–</div><div class="bar"><i id="bC"></i><b style="left:55.6%"></b></div></div>
   <div class="box"><div class="k">Their population</div><div class="v" id="nP">–</div><div class="bar"><i id="bP"></i><b style="left:65%"></b></div></div>
   <div class="box"><div class="k">With sure votes only</div><div class="v" id="now">–</div><div class="why" id="nowWhy"></div></div>
@@ -72,7 +72,7 @@ footer a{color:inherit}
 <p>A qualified majority: at least 15 of 27 countries vote yes, and they hold at least 65% of the EU population. A blocking minority needs at least 4 countries, so if fewer than 4 vote against, 15 yes votes are enough even below 65%. Abstaining or not showing up counts the same as not voting yes.</p>
 
 <footer>
- <p><b>This is an estimate, not a forecast.</b> Each default chance is our reading of what that government has said in public. Change any of them and judge for yourself. "Chance it passes" comes from 20,000 simulated votes in your browser. The range moves every undecided country 15 points down and up together; 0% and 100% votes stay fixed.</p>
+ <p><b>This is an estimate, not a forecast.</b> Each default chance is our reading of what that government has said in public. Change any of them and judge for yourself. "Chance it passes" comes from 20,000 simulated votes in your browser.</p>
  <p>Population: <a href="http://data.europa.eu/eli/dec/2025/2427/oj">Council Decision (EU) 2025/2427</a>. Voting rule: <a href="https://www.legislation.gov.uk/eur/2011/182/article/5/adopted">Reg. 182/2011 art. 5</a>, <a href="https://www.legislation.gov.uk/eur/2018/858/article/39/adopted">Reg. 2018/858 art. 39</a>. Meeting: <a href="https://circabc.europa.eu/sd/a/cd7afd62-f795-4439-b14f-f7271f3fbd57/Draft%20Agenda%20TCMV%2015.12.2026.pdf">TCMV draft agenda, 15.12.2026</a>.</p>
  <p>Updated 28 November 2026. No tracking, no cookies.</p>
 </footer>
@@ -131,8 +131,8 @@ function sim(shift,runs){rngS=12345;let win=0;const m=new Array(N);
 const fmt=x=>Math.round(x*100)+'%';
 function update(){
   C.forEach((c,i)=>{const d=$('c'+i);d.querySelector('input').value=P[i];d.querySelector('.pct').textContent=P[i]+'%';d.className='c'+(P[i]===100?' y':P[i]===0?' n':'');});
-  const p=sim(0,20000),lo=sim(-0.15,8000),hi=sim(0.15,8000);
-  $('odds').textContent=fmt(p);$('band').textContent=`range ${fmt(lo)} – ${fmt(hi)}`;
+  const p=sim(0,20000);
+  $('odds').textContent=fmt(p);
   const sure=P.map(v=>v===100);let n=0,pop=0;sure.forEach((y,i)=>{if(y){n++;pop+=C[i][2];}});
   $('nC').innerHTML=`${n} <small>/ 15</small>`;$('nC').className='v '+(n>=15?'ok':'');
   $('bC').style.width=Math.min(100,n/27*100)+'%';
