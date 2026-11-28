@@ -6,75 +6,96 @@
 <title>TCMV Vote Calculator</title>
 <meta name="description" content="Move each EU country's chance of voting yes and see whether Tesla's driver-assistance approval passes the TCMV vote on 15 December 2026.">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a64;--line:#e2e0d8;--yes:#2f7d4f;--no:#b23a2e;--und:#9a958a;--acc:#c98a12}
-@media (prefers-color-scheme:dark){:root{--bg:#141412;--card:#1e1e1b;--ink:#ecebe6;--mute:#9d9b93;--line:#33322d;--yes:#5fbf85;--no:#e0705f;--und:#7d796f;--acc:#e3a93a}}
+:root{--bg:oklch(0.985 0.003 250);--ink:oklch(0.22 0.01 250);--mute:oklch(0.47 0.01 250);--line:oklch(0.9 0.005 250);--panel:oklch(0.965 0.004 250);--yes:oklch(0.52 0.12 150);--no:oklch(0.55 0.17 28);--acc:oklch(0.55 0.13 250);--track:oklch(0.88 0.005 250)}
+@media (prefers-color-scheme:dark){:root{--bg:oklch(0.18 0.006 250);--ink:oklch(0.94 0.004 250);--mute:oklch(0.72 0.008 250);--line:oklch(0.3 0.008 250);--panel:oklch(0.22 0.007 250);--yes:oklch(0.74 0.13 150);--no:oklch(0.72 0.15 28);--acc:oklch(0.74 0.11 250);--track:oklch(0.34 0.008 250)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:26px;line-height:1.2;margin:0 0 6px}
-.sub{color:var(--mute);margin:0 0 18px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
-.v small{font-size:14px;color:var(--mute);font-weight:500}
-.ok{color:var(--yes)}.bad{color:var(--no)}
-.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
-.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 6px;text-wrap:balance;letter-spacing:-0.01em}
+.lede{color:var(--mute);margin:0 0 20px;max-width:65ch}
+h2{font-size:1.1rem;margin:36px 0 6px}
+p{max-width:70ch}
+.result{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0 14px;margin-bottom:8px}
+.headline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.odds{font-size:2.6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--acc);transition:color .2s}
+.odds-l{font-size:1.05rem;font-weight:600}
+.meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 18px;align-items:end;margin-top:12px;font-size:.88rem;color:var(--mute)}
+.meter b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meter .t{height:6px;border-radius:3px;background:var(--track);position:relative;margin-top:5px;overflow:hidden}
+.meter .t i{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:.55}
+.meter .t s{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+.meter.ok b{color:var(--yes)}.meter.ok .t i{background:var(--yes);opacity:1}
+.verdict{font-weight:600;white-space:nowrap}
+.verdict.ok{color:var(--yes)}.verdict.bad{color:var(--no)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+button{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;transition:border-color .15s,background .15s}
 button:hover{border-color:var(--mute)}
-.list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--und);border-radius:8px;padding:8px 10px}
-.c.y{border-left-color:var(--yes)}.c.n{border-left-color:var(--no)}
-.row{display:flex;align-items:center;gap:8px}
-.name{font-weight:600;flex:1}
-.pct{font-variant-numeric:tabular-nums;width:44px;text-align:right;font-weight:600}
-.q{display:flex;gap:4px}.q button{padding:2px 7px;font-size:12px}
-input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0 2px}
-.why{font-size:12.5px;color:var(--mute)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grp{margin-top:18px}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grp-h h2{margin:0}
+.grp-h span{color:var(--mute);font-size:.85rem}
+.row{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 3rem auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.nm{font-weight:600}
+.pc{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row.y .pc{color:var(--yes)}.row.n .pc{color:var(--no)}
+.q{display:flex;gap:4px}
+.q button{padding:2px 8px;font-size:.8rem}
+.q button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.why{grid-column:2/-1;font-size:.84rem;color:var(--mute);margin-top:-2px}
 .why a{color:inherit}
-h2{font-size:18px;margin:28px 0 8px}
-.paths li{margin:3px 0}
-footer{margin-top:30px;font-size:12.5px;color:var(--mute)}
+input[type=range]{width:100%;margin:0;accent-color:var(--acc);height:22px}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:10px 0}
+.paths{padding-left:1.3em;margin:8px 0}
+.paths li{margin:4px 0}
+.paths .p{color:var(--mute);font-variant-numeric:tabular-nums}
+footer{margin-top:40px;font-size:.84rem;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
 footer a{color:inherit}
-@media (max-width:720px){.grid{grid-template-columns:1fr 1fr}.list{grid-template-columns:1fr}.v{font-size:22px}}
+@media (max-width:640px){
+ h1{font-size:1.4rem}.odds{font-size:2.1rem}
+ .meters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.verdict{grid-column:1/-1}
+ .row{grid-template-columns:minmax(0,1fr) 3rem auto}
+ .row input{grid-column:1/-1;grid-row:2}
+ .why{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>Will the EU approve Tesla's driver assistance on 15 December?</h1>
-<p class="sub">Drag any country's chance of voting yes. Everything below updates as you move it.</p>
+<p class="lede">Each country gets a chance of voting yes. Move any of them and see whether the vote passes.</p>
 
-<div class="top">
- <div class="grid">
-  <div class="box"><div class="k">Chance it passes</div><div class="v" id="odds">–</div></div>
-  <div class="box"><div class="k">Countries at 100% yes</div><div class="v" id="nC">–</div><div class="bar"><i id="bC"></i><b style="left:55.6%"></b></div></div>
-  <div class="box"><div class="k">Their population</div><div class="v" id="nP">–</div><div class="bar"><i id="bP"></i><b style="left:65%"></b></div></div>
-  <div class="box"><div class="k">With sure votes only</div><div class="v" id="now">–</div><div class="why" id="nowWhy"></div></div>
+<section class="result" aria-live="polite">
+ <div class="headline"><span class="odds" id="odds">–</span><span class="odds-l">chance it passes</span></div>
+ <div class="meters">
+  <div class="meter" id="mC">Countries sure to vote yes: <b id="nC"></b><div class="t"><i id="bC"></i><s style="left:55.6%"></s></div></div>
+  <div class="meter" id="mP">Their share of EU population: <b id="nP"></b><div class="t"><i id="bP"></i><s style="left:65%"></s></div></div>
+  <div class="verdict" id="now"></div>
  </div>
+</section>
  <div class="tools">
-  <button id="reset">Our estimates</button>
-  <button id="allq">Undecided = 50%</button>
-  <button id="sure">Only sure votes</button>
+  <button id="reset">Reset to our estimates</button>
+  <button id="allq">Undecided at 50%</button>
+  <button id="sure">Only sure votes count</button>
  </div>
-</div>
 
-<div class="list" id="list"></div>
+<div class="grp"><div class="grp-h"><h2>Undecided</h2><span id="cU"></span></div><div id="und"></div></div>
+
+<details class="grp" id="yesBox"><summary id="sumY"></summary><div id="yes"></div></details>
 
 <h2>Shortest ways to pass</h2>
-<p class="why">Smallest groups of still-undecided countries that would be enough, on top of the countries already at 100%.</p>
+<p class="why" style="margin:0">The smallest groups of undecided countries that would be enough, on top of the sure yes votes.</p>
 <ol class="paths" id="paths"></ol>
 
 <h2>The rule</h2>
-<p>A qualified majority: at least 15 of 27 countries vote yes, and they hold at least 65% of the EU population. A blocking minority needs at least 4 countries, so if fewer than 4 vote against, 15 yes votes are enough even below 65%. Abstaining or not showing up counts the same as not voting yes.</p>
+<p>At least 15 of 27 countries must vote yes, and together they must hold at least 65% of the EU population. Stopping it takes at least 4 countries voting no, so with fewer than 4 against, 15 yes votes are enough even below 65%. Abstaining or not showing up counts the same as not voting yes.</p>
 
 <footer>
- <p><b>This is an estimate, not a forecast.</b> Each default chance is our reading of what that government has said in public. Change any of them and judge for yourself. "Chance it passes" comes from 20,000 simulated votes in your browser.</p>
- <p>Population: <a href="http://data.europa.eu/eli/dec/2025/2427/oj">Council Decision (EU) 2025/2427</a>. Voting rule: <a href="https://www.legislation.gov.uk/eur/2011/182/article/5/adopted">Reg. 182/2011 art. 5</a>, <a href="https://www.legislation.gov.uk/eur/2018/858/article/39/adopted">Reg. 2018/858 art. 39</a>. Meeting: <a href="https://circabc.europa.eu/sd/a/cd7afd62-f795-4439-b14f-f7271f3fbd57/Draft%20Agenda%20TCMV%2015.12.2026.pdf">TCMV draft agenda, 15.12.2026</a>.</p>
- <p>Updated 28 November 2026. No tracking, no cookies.</p>
+ <p><b>An estimate, not a forecast.</b> Each starting chance is our reading of what that government has said in public; countries that already approved it at home, and Germany, start at 100%. Change any of them. The chance of passing comes from 20,000 simulated votes, run in your browser.</p>
+ <p>Population: <a href="http://data.europa.eu/eli/dec/2025/2427/oj">Council Decision (EU) 2025/2427</a>. Voting rule: <a href="https://www.legislation.gov.uk/eur/2011/182/article/5/adopted">Reg. 182/2011 art. 5</a>, <a href="https://www.legislation.gov.uk/eur/2018/858/article/39/adopted">Reg. 2018/858 art. 39</a>. Meeting: <a href="https://circabc.europa.eu/sd/a/cd7afd62-f795-4439-b14f-f7271f3fbd57/Draft%20Agenda%20TCMV%2015.12.2026.pdf">TCMV draft agenda, 15.12.2026</a>. Updated 28 November 2026. No tracking, no cookies.</p>
 </footer>
 </main>
 <script>
@@ -108,45 +129,48 @@ const C=[
 ['LU','Luxembourg',680084,45,'Minister: single EU approach with a "strict safety assessment".','https://wdocs-pub.chd.lu/docs/Dossier_Question_ecrite00051443/20261020_ReponseParlementaire.pdf'],
 ['MT','Malta',574250,50,'Nothing public found.',''],
 ];
-const TOTAL=C.reduce((s,c)=>s+c[2],0), TH=0.65*TOTAL, N=C.length;
+const TOTAL=C.reduce((s,c)=>s+c[2],0),TH=0.65*TOTAL,N=C.length;
 let P=C.map(c=>c[3]);
 const $=id=>document.getElementById(id);
-const list=$('list');
-C.forEach((c,i)=>{
-  const d=document.createElement('div');d.className='c';d.id='c'+i;
-  d.innerHTML=`<div class="row"><span class="name"></span><span class="q"><button data-v="100">Yes</button><button data-v="0">No</button><button data-v="def">?</button></span><span class="pct"></span></div><input type="range" min="0" max="100" step="5" aria-label=""><div class="why"></div>`;
-  d.querySelector('.name').textContent=c[1];
-  d.querySelector('input').setAttribute('aria-label',c[1]+' chance of yes');
+// group is fixed by the starting chance so rows do not jump while dragging
+const rows=C.map((c,i)=>{
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<span class="nm"></span><input type="range" min="0" max="100" step="5"><span class="pc"></span><span class="q"><button data-v="100" aria-pressed="false">Yes</button><button data-v="0" aria-pressed="false">No</button></span><div class="why"></div>';
+  d.querySelector('.nm').textContent=c[1];
+  const inp=d.querySelector('input');inp.setAttribute('aria-label',c[1]+': chance of voting yes');
   const w=d.querySelector('.why');w.textContent=c[4]+' ';
   if(c[5]){const a=document.createElement('a');a.href=c[5];a.textContent='Source';a.rel='noopener';a.target='_blank';w.appendChild(a);}
-  d.querySelector('input').addEventListener('input',e=>{P[i]=+e.target.value;update();});
-  d.querySelectorAll('.q button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;P[i]=v==='def'?(c[3]%100===0?50:c[3]):+v;update();}));
-  list.appendChild(d);
+  inp.addEventListener('input',e=>{P[i]=+e.target.value;update();});
+  d.querySelectorAll('.q button').forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset.v;P[i]=P[i]===v?(c[3]===v?50:c[3]):v;update();}));
+  (c[3]===100?$('yes'):$('und')).appendChild(d);return d;
 });
-function passes(yesMask){let n=0,pop=0;for(let i=0;i<N;i++)if(yesMask[i]){n++;pop+=C[i][2];}return n>=15&&(pop>=TH||N-n<4);}
-let rngS=12345;function rnd(){rngS=(rngS*1664525+1013904223)>>>0;return rngS/4294967296;}
-function sim(shift,runs){rngS=12345;let win=0;const m=new Array(N);
-  for(let r=0;r<runs;r++){for(let i=0;i<N;i++){const p=P[i]/100;let q=(p<=0||p>=1)?p:Math.min(1,Math.max(0,p+shift));m[i]=rnd()<q;}if(passes(m))win++;}
-  return win/runs;}
-const fmt=x=>Math.round(x*100)+'%';
-function update(){
-  C.forEach((c,i)=>{const d=$('c'+i);d.querySelector('input').value=P[i];d.querySelector('.pct').textContent=P[i]+'%';d.className='c'+(P[i]===100?' y':P[i]===0?' n':'');});
-  const p=sim(0,20000);
-  $('odds').textContent=fmt(p);
+function passes(m){let n=0,pop=0;for(let i=0;i<N;i++)if(m[i]){n++;pop+=C[i][2];}return n>=15&&(pop>=TH||N-n<4);}
+let seed=1;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+function sim(runs){seed=12345;let win=0;const m=new Array(N);
+  for(let r=0;r<runs;r++){for(let i=0;i<N;i++)m[i]=rnd()<P[i]/100;if(passes(m))win++;}return win/runs;}
+const pct=x=>Math.round(x*100)+'%';
+let raf=0;function update(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
+function draw(){
+  rows.forEach((d,i)=>{const v=P[i];d.querySelector('input').value=v;d.querySelector('.pc').textContent=v+'%';
+    d.className='row'+(v===100?' y':v===0?' n':'');
+    d.querySelectorAll('.q button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));});
+  $('odds').textContent=pct(sim(20000));
   const sure=P.map(v=>v===100);let n=0,pop=0;sure.forEach((y,i)=>{if(y){n++;pop+=C[i][2];}});
-  $('nC').innerHTML=`${n} <small>/ 15</small>`;$('nC').className='v '+(n>=15?'ok':'');
-  $('bC').style.width=Math.min(100,n/27*100)+'%';
-  const pp=pop/TOTAL*100;$('nP').innerHTML=`${pp.toFixed(1)}% <small>/ 65%</small>`;$('nP').className='v '+(pp>=65?'ok':'');
-  $('bP').style.width=pp+'%';
-  const ok=passes(sure);$('now').textContent=ok?'Passes':'Not yet';$('now').className='v '+(ok?'ok':'bad');
-  const no=P.filter(v=>v===0).length;
-  $('nowWhy').textContent=ok?'Sure yes votes are enough.':(n<15?`Needs ${15-n} more ${15-n===1?'country':'countries'}`:'Needs more population')+(no?` · ${no} against`:'');
+  const pp=pop/TOTAL*100;
+  $('nC').textContent=n+' of 15';$('mC').className='meter'+(n>=15?' ok':'');$('bC').style.width=n/27*100+'%';
+  $('nP').textContent=pp.toFixed(1)+'% of 65%';$('mP').className='meter'+(pp>=65?' ok':'');$('bP').style.width=pp+'%';
+  const ok=passes(sure),no=P.filter(v=>v===0).length;
+  $('now').textContent=ok?'Sure votes alone pass it':(n<15?`Sure votes alone: ${15-n} more needed`:'Sure votes alone: not enough population');
+  $('now').className='verdict '+(ok?'ok':'bad');
+  const u=rows.filter(d=>d.parentNode===$('und')).length;$('cU').textContent=u+' countries';
+  $('sumY').textContent=`Already approved at home, plus Germany (${rows.length-u}) — tap to change`;
   paths(sure);
 }
 function paths(sure){
   const und=[];P.forEach((v,i)=>{if(v>0&&v<100)und.push(i);});
   const ol=$('paths');ol.textContent='';
-  if(passes(sure)){const li=document.createElement('li');li.textContent='Already enough with the countries at 100%.';ol.appendChild(li);return;}
+  const add=t=>{const li=document.createElement('li');li.textContent=t;ol.appendChild(li);return li;};
+  if(passes(sure)){add('Already enough with the sure yes votes.');return;}
   const k=und.length,found=[];let budget=300000,maxR=0;
   // grow group size; keep the smallest size that passes and the next one
   for(let r=1;r<=k&&budget>0;r++){
@@ -155,21 +179,19 @@ function paths(sure){
     while(budget-->0){
       const m=sure.slice();idx.forEach(j=>m[und[j]]=true);
       if(passes(m)){let mask=0;idx.forEach(j=>mask|=1<<j);if(!found.some(f=>(f&mask)===f)){found.push(mask);if(!maxR)maxR=r;}}
-      let t=r-1;while(t>=0&&idx[t]===k-r+t)t--;if(t<0)break;idx[t]++;for(let u=t+1;u<r;u++)idx[u]=idx[u-1]+1;
+      let t=r-1;while(t>=0&&idx[t]===k-r+t)t--;if(t<0)break;idx[t]++;for(let v=t+1;v<r;v++)idx[v]=idx[v-1]+1;
     }
   }
+  if(!found.length){add('No combination of undecided countries is enough.');return;}
   const sets=found.map(f=>und.filter((_,j)=>f>>j&1)).map(s=>({s,pr:s.reduce((a,i)=>a*P[i]/100,1)}));
   sets.sort((a,b)=>a.s.length-b.s.length||b.pr-a.pr);
-  if(!sets.length){const li=document.createElement('li');li.textContent='No way to pass with the countries still undecided.';ol.appendChild(li);return;}
-  sets.slice(0,10).forEach(x=>{const li=document.createElement('li');
-    const pop=x.s.reduce((a,i)=>a+C[i][2],0);
-    li.textContent=x.s.map(i=>C[i][1]).join(' + ')+` — all of them yes: ${fmt(x.pr)} by these settings`;ol.appendChild(li);});
-  if(sets.length>10){const li=document.createElement('li');li.textContent=`…and ${sets.length-10} more combinations.`;ol.appendChild(li);}
+  sets.slice(0,8).forEach(x=>{const li=add(x.s.map(i=>C[i][1]).join(' + ')+' ');const sp=document.createElement('span');sp.className='p';sp.textContent=`· all yes: ${pct(x.pr)}`;li.appendChild(sp);});
+  if(sets.length>8)add(`…and ${sets.length-8} more.`);
 }
 $('reset').onclick=()=>{P=C.map(c=>c[3]);update();};
-$('allq').onclick=()=>{P=P.map(v=>v>0&&v<100?50:v);update();};
+$('allq').onclick=()=>{P=P.map((v,i)=>C[i][3]<100&&v>0&&v<100?50:v);update();};
 $('sure').onclick=()=>{P=P.map(v=>v===100?100:0);update();};
-update();
+draw();
 </script>
 </body>
 </html>
