@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCMV Vote Calculator</title>
+<meta name="description" content="Move each EU country's chance of voting yes and see whether Tesla's driver-assistance approval passes the TCMV vote on 15 December 2026.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a64;--line:#e2e0d8;--yes:#2f7d4f;--no:#b23a2e;--und:#9a958a;--acc:#c98a12}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--card:#1e1e1b;--ink:#ecebe6;--mute:#9d9b93;--line:#33322d;--yes:#5fbf85;--no:#e0705f;--und:#7d796f;--acc:#e3a93a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.v small{font-size:14px;color:var(--mute);font-weight:500}
+.ok{color:var(--yes)}.bad{color:var(--no)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--und);border-radius:8px;padding:8px 10px}
+.c.y{border-left-color:var(--yes)}.c.n{border-left-color:var(--no)}
+.row{display:flex;align-items:center;gap:8px}
+.name{font-weight:600;flex:1}
+.pct{font-variant-numeric:tabular-nums;width:44px;text-align:right;font-weight:600}
+.q{display:flex;gap:4px}.q button{padding:2px 7px;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0 2px}
+.why{font-size:12.5px;color:var(--mute)}
+.why a{color:inherit}
+h2{font-size:18px;margin:28px 0 8px}
+.paths li{margin:3px 0}
+footer{margin-top:30px;font-size:12.5px;color:var(--mute)}
+footer a{color:inherit}
+@media (max-width:720px){.grid{grid-template-columns:1fr 1fr}.list{grid-template-columns:1fr}.v{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Will the EU approve Tesla's driver assistance on 15 December?</h1>
+<p class="sub">Drag any country's chance of voting yes. Everything below updates as you move it.</p>
+
+<div class="top">
+ <div class="grid">
+  <div class="box"><div class="k">Chance it passes</div><div class="v" id="odds">–</div><div class="why" id="band"></div></div>
+  <div class="box"><div class="k">Countries at 100% yes</div><div class="v" id="nC">–</div><div class="bar"><i id="bC"></i><b style="left:55.6%"></b></div></div>
+  <div class="box"><div class="k">Their population</div><div class="v" id="nP">–</div><div class="bar"><i id="bP"></i><b style="left:65%"></b></div></div>
+  <div class="box"><div class="k">With sure votes only</div><div class="v" id="now">–</div><div class="why" id="nowWhy"></div></div>
+ </div>
+ <div class="tools">
+  <button id="reset">Our estimates</button>
+  <button id="allq">Undecided = 50%</button>
+  <button id="sure">Only sure votes</button>
+ </div>
+</div>
+
+<div class="list" id="list"></div>
+
+<h2>Shortest ways to pass</h2>
+<p class="why">Smallest groups of still-undecided countries that would be enough, on top of the countries already at 100%.</p>
+<ol class="paths" id="paths"></ol>
+
+<h2>The rule</h2>
+<p>A qualified majority: at least 15 of 27 countries vote yes, and they hold at least 65% of the EU population. A blocking minority needs at least 4 countries, so if fewer than 4 vote against, 15 yes votes are enough even below 65%. Abstaining or not showing up counts the same as not voting yes.</p>
+
+<footer>
+ <p><b>This is an estimate, not a forecast.</b> Each default chance is our reading of what that government has said in public. Change any of them and judge for yourself. "Chance it passes" comes from 20,000 simulated votes in your browser. The range moves every undecided country 15 points down and up together; 0% and 100% votes stay fixed.</p>
+ <p>Population: <a href="http://data.europa.eu/eli/dec/2025/2427/oj">Council Decision (EU) 2025/2427</a>. Voting rule: <a href="https://www.legislation.gov.uk/eur/2011/182/article/5/adopted">Reg. 182/2011 art. 5</a>, <a href="https://www.legislation.gov.uk/eur/2018/858/article/39/adopted">Reg. 2018/858 art. 39</a>. Meeting: <a href="https://circabc.europa.eu/sd/a/cd7afd62-f795-4439-b14f-f7271f3fbd57/Draft%20Agenda%20TCMV%2015.12.2026.pdf">TCMV draft agenda, 15.12.2026</a>.</p>
+ <p>Updated 28 November 2026. No tracking, no cookies.</p>
+</footer>
+</main>
+<script>
+const C=[
+// code, name, population, default chance %, note, source
+['DE','Germany',83502300,100,'Transport minister says he will push for EU-wide approval.','https://www.heise.de/news/Tesla-FSD-Verkehrsminister-Bilger-fordert-EU-Zulassung-des-Assistenzsystems-11477343.html'],
+['FR','France',68635943,40,'Said no in July, allowed tests in September, "supports the technology".','https://next.ink/248526/la-france-dit-non-au-fsd-de-tesla-mais-veut-des-vehicules-autonomes-homologues-des-2027/'],
+['IT','Italy',59635202,100,'Already approved at home (provisional).','https://www.tesla-mag.com/en/tesla-fsd-italy-provisional-approval-mit-salvini/'],
+['ES','Spain',49093546,50,'"No decision without Europe"; testing since 2025. Has not said how it will vote.','https://testcoches.es/noticias/la-ue-vota-el-fsd-de-tesla-el-15-de-diciembre-ya-esta-aprobado-en-12-paises-pero-aun-le-faltan-votos/'],
+['PL','Poland',37475594,40,'"Never tested on Polish roads."','https://autoblog.spidersweb.pl/tesla-fsd-tad-niemcy-polska-ue'],
+['RO','Romania',19036031,20,'Refused to recognise the Dutch approval.','https://notanfsdtracker.com/romania-tesla-fsd-provisional-approval-not-recognised'],
+['NL','Netherlands',18191086,100,'Issued the approval (RDW).','https://www.rdw.nl/nieuws/2026/toelichting-rdw-op-europese-typegoedkeuring-tesla-met-voorlopige-geldigheid-in-nederland'],
+['BE','Belgium',11900123,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['CZ','Czechia',10921096,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['PT','Portugal',10749635,25,'Refused to recognise the Dutch approval.','https://notanfsdtracker.com/eu-tracker'],
+['SE','Sweden',10583000,25,'Asked for a no while the speed offset stays; offset is now 10%.','https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svar-pa-skriftlig-fraga/sveriges-agerande-kring-eu-godkannande-av_hd12723/'],
+['GR','Greece',10409547,60,'Ministry announced a bill to recognise the Dutch approval in May; not passed.','https://etsc.eu/lithuania-and-estonia-authorise-tesla-fsd-with-belgium-and-greece-fast-tracking/'],
+['HU','Hungary',9539502,60,'Minister: "nothing promised yet". Usually follows Germany.','https://www.portfolio.hu/gazdasag/20261126/megszolalt-vitezy-david-a-tesla-fsd-magyarorszagi-bevezeteserol-879294'],
+['AT','Austria',9180000,45,'Waiting for the EU level; on the "more checks" list.','https://infothek.bmimi.gv.at/neue-rechtliche-entwicklungen-bei-fahrerassistenzsystemen/'],
+['BG','Bulgaria',6437360,45,'Nothing public; on the "more checks" list.','https://www.bmv.de/SharedDocs/DE/Artikel/StV/Digitalisierung-der-Mobilitaet/aktueller-stand-tesla-assistenzsysteme.html'],
+['DK','Denmark',5985790,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['FI','Finland',5626971,100,'Approved at home; says its EU vote is not bound by that.','https://www.traficom.fi/en/news/teslas-driver-assistance-system-now-permitted-finnish-roads'],
+['SK','Slovakia',5456246,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['IE','Ireland',5440278,50,'"Can’t give EU timelines"; on the "more checks" list.','https://www.rte.ie/news/business/2026/0510/1572395-tesla-ireland-fsd/'],
+['HR','Croatia',3874350,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['LT','Lithuania',2890664,100,'Already approved at home (provisional).','https://etsc.eu/lithuania-and-estonia-authorise-tesla-fsd-with-belgium-and-greece-fast-tracking/'],
+['SI','Slovenia',2130850,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['LV','Latvia',1860565,100,'Already approved at home (provisional).','https://notanfsdtracker.com/eu-tracker'],
+['EE','Estonia',1369995,100,'Already approved at home (provisional).','https://etsc.eu/lithuania-and-estonia-authorise-tesla-fsd-with-belgium-and-greece-fast-tracking/'],
+['CY','Cyprus',982966,50,'Nothing public found.',''],
+['LU','Luxembourg',680084,45,'Minister: single EU approach with a "strict safety assessment".','https://wdocs-pub.chd.lu/docs/Dossier_Question_ecrite00051443/20261020_ReponseParlementaire.pdf'],
+['MT','Malta',574250,50,'Nothing public found.',''],
+];
+const TOTAL=C.reduce((s,c)=>s+c[2],0), TH=0.65*TOTAL, N=C.length;
+let P=C.map(c=>c[3]);
+const $=id=>document.getElementById(id);
+const list=$('list');
+C.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='c';d.id='c'+i;
+  d.innerHTML=`<div class="row"><span class="name"></span><span class="q"><button data-v="100">Yes</button><button data-v="0">No</button><button data-v="def">?</button></span><span class="pct"></span></div><input type="range" min="0" max="100" step="5" aria-label=""><div class="why"></div>`;
+  d.querySelector('.name').textContent=c[1];
+  d.querySelector('input').setAttribute('aria-label',c[1]+' chance of yes');
+  const w=d.querySelector('.why');w.textContent=c[4]+' ';
+  if(c[5]){const a=document.createElement('a');a.href=c[5];a.textContent='Source';a.rel='noopener';a.target='_blank';w.appendChild(a);}
+  d.querySelector('input').addEventListener('input',e=>{P[i]=+e.target.value;update();});
+  d.querySelectorAll('.q button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;P[i]=v==='def'?(c[3]%100===0?50:c[3]):+v;update();}));
+  list.appendChild(d);
+});
+function passes(yesMask){let n=0,pop=0;for(let i=0;i<N;i++)if(yesMask[i]){n++;pop+=C[i][2];}return n>=15&&(pop>=TH||N-n<4);}
+let rngS=12345;function rnd(){rngS=(rngS*1664525+1013904223)>>>0;return rngS/4294967296;}
+function sim(shift,runs){rngS=12345;let win=0;const m=new Array(N);
+  for(let r=0;r<runs;r++){for(let i=0;i<N;i++){const p=P[i]/100;let q=(p<=0||p>=1)?p:Math.min(1,Math.max(0,p+shift));m[i]=rnd()<q;}if(passes(m))win++;}
+  return win/runs;}
+const fmt=x=>Math.round(x*100)+'%';
+function update(){
+  C.forEach((c,i)=>{const d=$('c'+i);d.querySelector('input').value=P[i];d.querySelector('.pct').textContent=P[i]+'%';d.className='c'+(P[i]===100?' y':P[i]===0?' n':'');});
+  const p=sim(0,20000),lo=sim(-0.15,8000),hi=sim(0.15,8000);
+  $('odds').textContent=fmt(p);$('band').textContent=`range ${fmt(lo)} – ${fmt(hi)}`;
+  const sure=P.map(v=>v===100);let n=0,pop=0;sure.forEach((y,i)=>{if(y){n++;pop+=C[i][2];}});
+  $('nC').innerHTML=`${n} <small>/ 15</small>`;$('nC').className='v '+(n>=15?'ok':'');
+  $('bC').style.width=Math.min(100,n/27*100)+'%';
+  const pp=pop/TOTAL*100;$('nP').innerHTML=`${pp.toFixed(1)}% <small>/ 65%</small>`;$('nP').className='v '+(pp>=65?'ok':'');
+  $('bP').style.width=pp+'%';
+  const ok=passes(sure);$('now').textContent=ok?'Passes':'Not yet';$('now').className='v '+(ok?'ok':'bad');
+  const no=P.filter(v=>v===0).length;
+  $('nowWhy').textContent=ok?'Sure yes votes are enough.':(n<15?`Needs ${15-n} more ${15-n===1?'country':'countries'}`:'Needs more population')+(no?` · ${no} against`:'');
+  paths(sure);
+}
+function paths(sure){
+  const und=[];P.forEach((v,i)=>{if(v>0&&v<100)und.push(i);});
+  const ol=$('paths');ol.textContent='';
+  if(passes(sure)){const li=document.createElement('li');li.textContent='Already enough with the countries at 100%.';ol.appendChild(li);return;}
+  const k=und.length,found=[];let budget=300000,maxR=0;
+  // grow group size; keep the smallest size that passes and the next one
+  for(let r=1;r<=k&&budget>0;r++){
+    if(maxR&&r>maxR+1)break;
+    const idx=[...Array(r).keys()];
+    while(budget-->0){
+      const m=sure.slice();idx.forEach(j=>m[und[j]]=true);
+      if(passes(m)){let mask=0;idx.forEach(j=>mask|=1<<j);if(!found.some(f=>(f&mask)===f)){found.push(mask);if(!maxR)maxR=r;}}
+      let t=r-1;while(t>=0&&idx[t]===k-r+t)t--;if(t<0)break;idx[t]++;for(let u=t+1;u<r;u++)idx[u]=idx[u-1]+1;
+    }
+  }
+  const sets=found.map(f=>und.filter((_,j)=>f>>j&1)).map(s=>({s,pr:s.reduce((a,i)=>a*P[i]/100,1)}));
+  sets.sort((a,b)=>a.s.length-b.s.length||b.pr-a.pr);
+  if(!sets.length){const li=document.createElement('li');li.textContent='No way to pass with the countries still undecided.';ol.appendChild(li);return;}
+  sets.slice(0,10).forEach(x=>{const li=document.createElement('li');
+    const pop=x.s.reduce((a,i)=>a+C[i][2],0);
+    li.textContent=x.s.map(i=>C[i][1]).join(' + ')+` — all of them yes: ${fmt(x.pr)} by these settings`;ol.appendChild(li);});
+  if(sets.length>10){const li=document.createElement('li');li.textContent=`…and ${sets.length-10} more combinations.`;ol.appendChild(li);}
+}
+$('reset').onclick=()=>{P=C.map(c=>c[3]);update();};
+$('allq').onclick=()=>{P=P.map(v=>v>0&&v<100?50:v);update();};
+$('sure').onclick=()=>{P=P.map(v=>v===100?100:0);update();};
+update();
+</script>
+</body>
+</html>
